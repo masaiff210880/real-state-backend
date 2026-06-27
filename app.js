@@ -11,12 +11,29 @@ dotenv.config();
 connectDB();
 
 const PORT = process.env.PORT || 3000;
+const allowedOrigins = [
+  "https://react-state-frontend.vercel.app",
+  "https://react-state-frontend.vercel.app/",
+  "http://localhost:5173",
+];
 
 app.get("/", (_req, res) => {
   res.send("Welcome to the Lead Management API");
 });
 
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow non-browser clients (no origin) and approved frontend domains.
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error("Not allowed by CORS"));
+    },
+  }),
+);
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
